@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Api/Api.csproj" />
+    <Project Path="src/Application/Application.csproj" />
+    <Project Path="src/Domain/Domain.csproj" />
+    <Project Path="src/Infrastructure/Infrastructure.csproj" />
+    <Project Path="src/Models/Models.csproj" Id="d45b10fc-8f9b-4225-93f0-9d852a0fb0d6" />
+    <Project Path="src/Shared/Shared.csproj" />
+  </Folder>
+</Solution>

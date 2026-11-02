@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/Api/Dockerfile
+    container_name: docapi_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: ${}
+      Auth0__Domain: ${}
+      Auth0__Audience: ${}
+      # Auth0__ClientId: ${AUTH0_CLIENT_ID:-YOUR_AUTH0_CLIENT_ID}
+      # Auth0__ClientSecret: ${AUTH0_CLIENT_SECRET:-YOUR_AUTH0_CLIENT_SECRET}
+      # AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      # AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      # AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN}
+      # AWS_REGION: ${AWS_REGION:-us-east-1}
+      # AWS__BucketName: ${AWS_BUCKET_NAME}
