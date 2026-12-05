@@ -4,54 +4,36 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public sealed class EventRepository : IEventRepository
+public sealed class EventRepository : BaseRepository<Event, Guid>, IEventRepository
 {
-    private readonly ApplicationDbContext _context;
-
     public EventRepository(ApplicationDbContext context)
+        : base(context)
     {
-        _context = context;
     }
 
-    public async Task<Event?> GetByIdAsync(
-        Guid eventId,
-        Guid userId,
-        CancellationToken cancellationToken = default)
+    public async Task<Event?> GetByIdAsync(Guid eventId, Guid userId)
     {
-        return await _context.Events
-            .Include(x => x.SubSections)
-            .FirstOrDefaultAsync(x => x.Id == eventId && x.UserId == userId, cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<Event>> GetByUserIdAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default)
-    {
-        return await _context.Events
+        return await Entities
             .AsNoTracking()
             .Include(x => x.SubSections)
+            .Include(x => x.DocumentEvents)
+                .ThenInclude(x => x.Document)
+                    .ThenInclude(x => x.Tags)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(x => x.Id == eventId && x.UserId == userId);
+    }
+
+    public async Task<IReadOnlyList<Event>> GetByUserIdAsync(Guid userId)
+    {
+        return await Entities
+            .AsNoTracking()
+            .Include(x => x.SubSections)
+            .Include(x => x.DocumentEvents)
+                .ThenInclude(x => x.Document)
+                    .ThenInclude(x => x.Tags)
+            .AsSplitQuery()
             .Where(x => x.UserId == userId)
             .OrderByDescending(x => x.EventDate)
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task AddAsync(Event entityEvent, CancellationToken cancellationToken = default)
-    {
-        await _context.Events.AddAsync(entityEvent, cancellationToken);
-    }
-
-    public void Update(Event entityEvent)
-    {
-        _context.Events.Update(entityEvent);
-    }
-
-    public void Delete(Event entityEvent)
-    {
-        _context.Events.Remove(entityEvent);
-    }
-
-    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        await _context.SaveChangesAsync(cancellationToken);
+            .ToListAsync();
     }
 }

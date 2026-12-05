@@ -1,4 +1,4 @@
-using Application.Interfaces;
+using Application.Services.Users;
 using System.Security.Claims;
 
 namespace Api.Middleware;

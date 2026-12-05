@@ -1,7 +1,9 @@
-using Amazon.Extensions.NETCore.Setup;
 using Amazon.S3;
-using Application.Interfaces;
-using Application.Services;
+using Application.Services.AWS;
+using Application.Services.Document;
+using Application.Services.DocumentEvents;
+using Application.Services.Event;
+using Application.Services.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,8 +22,14 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IEventService, EventService>();
 
-        services.AddDefaultAWSOptions(configuration.GetAWSOptions("AWS"));
-        services.AddAWSService<IAmazonS3>();
+        services.AddSingleton<IAmazonS3>(sp =>
+        {
+            var awsKey = configuration["AWS:AccessKey"] ?? throw new InvalidOperationException("AWS Access Key is not configured");
+            var awsSecret = configuration["AWS:SecretKey"] ?? throw new InvalidOperationException("AWS Secret Key is not configured");
+            var awsRegion = configuration["AWS:Region"] ?? throw new InvalidOperationException("AWS Region is not configured");
+
+            return new AmazonS3Client(awsKey, awsSecret, Amazon.RegionEndpoint.GetBySystemName(awsRegion));
+        });
 
         return services;
     }

@@ -54,7 +54,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 }); 
 
-
 // ── CORS ─────────────────────────────────────────────────────────────────────
 builder.Services.AddCors(options =>
 {

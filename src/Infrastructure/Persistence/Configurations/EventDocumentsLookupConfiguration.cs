@@ -15,7 +15,8 @@ public sealed class EventDocumentsLookupConfiguration : IEntityTypeConfiguration
         builder.Property(x => x.EventId).HasColumnName("event_id").IsRequired();
         builder.Property(x => x.SubSectionId).HasColumnName("sub_section_id");
         builder.Property(x => x.AttachedAtUtc).HasColumnName("attached_at_utc").IsRequired();
-        
+        builder.Property(x => x.EventAttachmentPurpose).IsRequired();
+
         builder.HasOne(x => x.Document).WithMany(d => d.DocumentEvents).HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(x => x.Event).WithMany(e => e.DocumentEvents).HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(x => x.SubSection)

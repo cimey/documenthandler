@@ -9,11 +9,12 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Event> Events => Set<Event>();
     public DbSet<SubSection> SubSections => Set<SubSection>();
     public DbSet<Document> Documents => Set<Document>();
-    public DbSet<EventDocumentsLookup> DocumentEvents => Set<EventDocumentsLookup>();
+    public DbSet<EventDocumentsLookup> EventDocumentsLookup => Set<EventDocumentsLookup>();
     public DbSet<DocumentTag> DocumentTags => Set<DocumentTag>();
     public DbSet<DocumentVersion> DocumentVersions => Set<DocumentVersion>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<PendingUpload> PendingUploads => Set<PendingUpload>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

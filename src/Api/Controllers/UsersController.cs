@@ -1,7 +1,7 @@
-using Application.Contracts;
-using Application.Interfaces;
+using Application.Services.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Models.Inputs.UserManagement;
 using System.Security.Claims;
 
 namespace Api.Controllers;

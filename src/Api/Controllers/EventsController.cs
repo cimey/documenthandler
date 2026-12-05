@@ -1,4 +1,4 @@
-﻿using Application.Interfaces;
+﻿using Application.Services.Event;
 using Microsoft.AspNetCore.Mvc;
 using Models.Inputs.Event;
 using Models.Outputs.Event;
@@ -11,11 +11,9 @@ namespace Api.Controllers
     public sealed class EventsController : ControllerBase
     {
         private readonly IEventService _eventService;
-        private readonly ICurrentUserService _currentUserService;
-        public EventsController(IEventService eventService, ICurrentUserService currentUserService)
+        public EventsController(IEventService eventService)
         {
             _eventService = eventService;
-            _currentUserService = currentUserService;
         }
 
         [HttpGet]

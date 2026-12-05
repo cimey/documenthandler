@@ -7,4 +7,7 @@
     <Project Path="src/Models/Models.csproj" Id="d45b10fc-8f9b-4225-93f0-9d852a0fb0d6" />
     <Project Path="src/Shared/Shared.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DocumentAccess.Tests/DocumentAccess.Tests.csproj" />
+  </Folder>
 </Solution>

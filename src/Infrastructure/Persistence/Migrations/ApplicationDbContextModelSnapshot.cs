@@ -233,9 +233,13 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                    b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
 
                     b.Property<string>("Description")
                         .HasColumnType("text")
@@ -259,7 +263,7 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("smallint")
                         .HasColumnName("type");
 
-                    b.Property<DateTimeOffset?>("UpdatedAtUtc")
+                    b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
 
@@ -287,9 +291,21 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("attached_at_utc");
 
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
                     b.Property<Guid>("DocumentId")
                         .HasColumnType("uuid")
                         .HasColumnName("document_id");
+
+                    b.Property<int>("EventAttachmentPurpose")
+                        .HasColumnType("integer")
+                        .HasColumnName("event_attachment_purpose");
 
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid")
@@ -298,6 +314,10 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("SubSectionId")
                         .HasColumnType("uuid")
                         .HasColumnName("sub_section_id");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
 
                     b.HasKey("Id")
                         .HasName("pk_document_events");
@@ -370,10 +390,65 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("notifications", (string)null);
                 });
 
-            modelBuilder.Entity("Domain.Entities.SubSection", b =>
+            modelBuilder.Entity("Domain.Entities.PendingUpload", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<string>("S3Key")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("s3_key");
+
+                    b.Property<Guid?>("SubSectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sub_section_id");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pending_uploads");
+
+                    b.HasIndex("EventId")
+                        .HasDatabaseName("ix_pending_uploads_event_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_pending_uploads_user_id");
+
+                    b.HasIndex("SubSectionId", "EventId")
+                        .HasDatabaseName("ix_pending_uploads_sub_section_id_event_id");
+
+                    b.ToTable("pending_uploads", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.SubSection", b =>
+                {
+                    b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -616,6 +691,35 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("RelatedDocument");
 
                     b.Navigation("RelatedEvent");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.PendingUpload", b =>
+                {
+                    b.HasOne("Domain.Entities.Event", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_pending_uploads_events_event_id");
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pending_uploads_users_user_id");
+
+                    b.HasOne("Domain.Entities.SubSection", "SubSection")
+                        .WithMany()
+                        .HasForeignKey("SubSectionId", "EventId")
+                        .HasPrincipalKey("Id", "EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_pending_uploads_sub_sections_sub_section_id_event_id");
+
+                    b.Navigation("Event");
+
+                    b.Navigation("SubSection");
 
                     b.Navigation("User");
                 });
