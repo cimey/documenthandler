@@ -16,10 +16,12 @@ public static class DependencyInjection
 
         services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
         services.AddScoped<IDocumentRepository, DocumentRepository>();
+        services.AddScoped<IPendingUploadRepository, PendingUploadRepository>();
         services.AddScoped<ISubSectionRepository, SubSectionRepository>();
         services.AddScoped<IDocumentEventRepository, DocumentEventRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<IEventDocumentLookupsRepository, EventDocumentLookupsRepository>();
 
         return services;
     }

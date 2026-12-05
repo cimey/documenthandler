@@ -31,3 +31,9 @@ public enum EventStatus : short
     [Description("Archived")]
     Archived
 }
+
+public enum EventAttachmentPurpose
+{
+    SupportingDocument = 0,
+    Photo = 1
+}
