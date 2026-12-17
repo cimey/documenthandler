@@ -32,6 +32,15 @@ public sealed class DocumentsController : ControllerBase
         return document is null ? NotFound() : Ok(document);
     }
 
+    [HttpPatch("{id:guid}/category")]
+    public async Task<IActionResult> UpdateCategory(
+        Guid id, [FromBody] UpdateDocumentCategoryRequest request, CancellationToken cancellationToken)
+    {
+        return await _documentService.UpdateCategoryAsync(id, request.Category, cancellationToken)
+            ? NoContent()
+            : NotFound();
+    }
+
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateDocumentRequest request, CancellationToken cancellationToken)
     {

@@ -11,6 +11,22 @@ public sealed class EventRepository : BaseRepository<Event, Guid>, IEventReposit
     {
     }
 
+    public async Task<IReadOnlyList<Event>> GetByAssetIdAsync(
+        Guid assetId, Guid userId, CancellationToken cancellationToken)
+    {
+        return await Entities.AsNoTracking()
+            .Where(item => item.AssetId == assetId && item.UserId == userId)
+            .OrderByDescending(item => item.EventDate)
+            .ThenBy(item => item.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<Event?> GetForUpdateAsync(Guid eventId, Guid userId, CancellationToken cancellationToken)
+    {
+        return Entities.AsTracking()
+            .FirstOrDefaultAsync(item => item.Id == eventId && item.UserId == userId, cancellationToken);
+    }
+
     public async Task<Event?> GetByIdAsync(Guid eventId, Guid userId)
     {
         return await Entities

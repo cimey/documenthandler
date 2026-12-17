@@ -10,6 +10,7 @@ public interface IDocumentService
 {
     Task<IReadOnlyList<DocumentDto>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<DocumentDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> UpdateCategoryAsync(Guid id, string category, CancellationToken cancellationToken = default);
     Task<string?> GetDownloadUrlAsync(Guid documentId, CancellationToken cancellationToken = default);
     Task<PresignedUploadResponse> StartUploadAsync(
         string fileName, string contentType, Guid? eventId, Guid? subSectionId,

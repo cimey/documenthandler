@@ -1,5 +1,6 @@
 ﻿using Application.Services.Event;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Models.Inputs.Event;
 using Models.Outputs.Event;
 using Shared.CurrentUser;
@@ -73,6 +74,7 @@ namespace Api.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{eventId:guid}")]
         public async Task<IActionResult> DeleteEvent(Guid eventId, CancellationToken cancellationToken)
         {
