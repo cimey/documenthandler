@@ -25,6 +25,14 @@ public sealed class DocumentRepository(ApplicationDbContext dbContext, ICurrentU
             .FirstOrDefaultAsync(x => x.Id == id && x.UserId == currentUser.UserId, cancellationToken);
     }
 
+    public async Task<bool> UpdateCategoryAsync(Guid id, string category, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Documents
+            .Where(document => document.Id == id && document.UserId == currentUser.UserId &&
+                document.DeletedAtUtc == null)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(document => document.Category, category), cancellationToken) > 0;
+    }
+
     public async Task<Document> AddAsync(Document document, CancellationToken cancellationToken = default)
     {
         dbContext.Documents.Add(document);

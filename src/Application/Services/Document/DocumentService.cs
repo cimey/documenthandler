@@ -19,13 +19,18 @@ public sealed class DocumentService(
     IPendingUploadRepository pendingUploads,
     IEventDocumentLookupsRepository eventDocumentLookups) : IDocumentService
 {
-    private const long MaxPhotoSizeBytes = 10 * 1024 * 1024;
-    private static readonly HashSet<string> PhotoContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> Categories = new(StringComparer.Ordinal)
     {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
+        "Contract", "Government", "Insurance", "Finance", "Warranty", "Service", "Other"
     };
+
+    public Task<bool> UpdateCategoryAsync(Guid id, string category, CancellationToken cancellationToken = default)
+    {
+        if (!Categories.Contains(category))
+            throw new ArgumentException("Choose a supported document category.", nameof(category));
+
+        return repository.UpdateCategoryAsync(id, category, cancellationToken);
+    }
 
     public async Task<IReadOnlyList<DocumentDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -46,13 +51,7 @@ public sealed class DocumentService(
         long? sizeBytes = null)
     {
         if (attachmentPurpose == EventAttachmentPurpose.Photo)
-        {
-            if (!PhotoContentTypes.Contains(contentType))
-                throw new ArgumentException("Choose a JPEG, PNG, or WebP image.", nameof(contentType));
-
-            if (sizeBytes is null or <= 0 or > MaxPhotoSizeBytes)
-                throw new ArgumentException("Photos must be non-empty and at most 10 MiB.", nameof(sizeBytes));
-        }
+            PhotoUploadPolicy.ValidateUpload(contentType, sizeBytes);
 
         var userId = currentUser.UserId;
         if (eventId is Guid destinationId)
@@ -76,6 +75,7 @@ public sealed class DocumentService(
         const int uploadLifetimeMinutes = 15;
         var createdAtUtc = DateTime.UtcNow;
         var upload = await s3Service.GetWriteUrl(key, contentType, uploadLifetimeMinutes);
+
         await pendingUploads.AddAsync(new PendingUpload
         {
             Id = uploadId,
@@ -86,6 +86,7 @@ public sealed class DocumentService(
             CreatedAtUtc = createdAtUtc,
             ExpiresAtUtc = createdAtUtc.AddMinutes(uploadLifetimeMinutes)
         }, cancellationToken);
+
         return new PresignedUploadResponse(uploadId, upload.UploadUrl, upload.FileUrl, upload.Key);
     }
 

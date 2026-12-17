@@ -21,6 +21,8 @@ public static class DependencyInjection
         services.AddScoped<IDocumentEventRepository, DocumentEventRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<IAssetRepository, AssetRepository>();
+        services.AddScoped<IAssetDocumentRepository, AssetDocumentRepository>();
         services.AddScoped<IEventDocumentLookupsRepository, EventDocumentLookupsRepository>();
 
         return services;

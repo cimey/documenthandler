@@ -1,4 +1,5 @@
 using Amazon.S3;
+using Application.Services.Assets;
 using Application.Services.AWS;
 using Application.Services.Document;
 using Application.Services.DocumentEvents;
@@ -21,6 +22,8 @@ public static class DependencyInjection
         services.AddScoped<IUserProvisioningService, UserProvisioningService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IEventService, EventService>();
+        services.AddScoped<IAssetService, AssetService>();
+        services.AddScoped<IAssetDocumentService, AssetDocumentService>();
 
         services.AddSingleton<IAmazonS3>(sp =>
         {

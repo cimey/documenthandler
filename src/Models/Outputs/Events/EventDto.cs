@@ -11,8 +11,12 @@ public sealed record EventDto(
     DateTimeOffset EventDate,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset? UpdatedAtUtc,
-    EventSubSectionDto[] SubSections
+    EventSubSectionDto[] SubSections,
+    Guid? AssetId = null,
+    DateOnly? DueDate = null
 );
+
+public sealed record AssetEventDto(Guid Id, string Title, string Type, string Status, DateTimeOffset EventDate);
 public sealed record EventSubSectionDto(
     Guid Id,
     string Title,

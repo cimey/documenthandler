@@ -6,6 +6,10 @@ namespace Infrastructure.Persistence;
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<Asset> Assets => Set<Asset>();
+    public DbSet<AssetDocument> AssetDocuments => Set<AssetDocument>();
+    public DbSet<PropertyDetails> PropertyDetails => Set<PropertyDetails>();
+    public DbSet<VehicleDetails> VehicleDetails => Set<VehicleDetails>();
     public DbSet<Event> Events => Set<Event>();
     public DbSet<SubSection> SubSections => Set<SubSection>();
     public DbSet<Document> Documents => Set<Document>();

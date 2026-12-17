@@ -12,14 +12,31 @@ namespace Application.Services.Event;
 public sealed class EventService : IEventService
 {
     private readonly IEventRepository _eventRepository;
+    private readonly IAssetRepository _assetRepository;
     private readonly ICurrentUserService _currentUserService;
 
     private readonly Guid _userId;
-    public EventService(IEventRepository eventRepository, ICurrentUserService currentUserService)
+    public EventService(IEventRepository eventRepository, ICurrentUserService currentUserService,
+        IAssetRepository assetRepository)
     {
         _eventRepository = eventRepository;
+        _assetRepository = assetRepository;
         _currentUserService = currentUserService;
         _userId = _currentUserService.UserId;
+    }
+
+    public async Task<IReadOnlyList<AssetEventDto>> GetAssetEventsAsync(Guid assetId, CancellationToken cancellationToken)
+    {
+        await RequireOwnedAssetAsync(assetId, cancellationToken);
+        var events = await _eventRepository.GetByAssetIdAsync(assetId, _userId, cancellationToken);
+        return events.Select(item => new AssetEventDto(item.Id, item.Title, item.Type.GetDescription(),
+            item.Status.GetDescription(), item.EventDate)).ToList();
+    }
+
+    private async Task RequireOwnedAssetAsync(Guid? assetId, CancellationToken cancellationToken)
+    {
+        if (assetId is Guid id && await _assetRepository.GetByIdAsync(id, _userId, cancellationToken) is null)
+            throw new KeyNotFoundException("Asset not found.");
     }
 
     public async Task<IReadOnlyList<EventDto>> GetEventsByUserIdAsync(
@@ -48,15 +65,21 @@ public sealed class EventService : IEventService
         if (string.IsNullOrWhiteSpace(request.Title))
             throw new ArgumentException("Event title is required.");
 
+        if (!Enum.IsDefined(request.Status))
+            throw new ArgumentException("Choose a valid event status.");
+
+        await RequireOwnedAssetAsync(request.AssetId, cancellationToken);
         var entityEvent = new EventEntity
         {
             Id = Guid.NewGuid(),
             UserId = _userId,
+            AssetId = request.AssetId,
             Title = request.Title.Trim(),
             Type = request.Type,
-            Status = EventStatus.Active,
+            Status = request.Status,
             Description = request.Description,
             EventDate = request.EventDate.ToUniversalTime(),
+            DueDate = request.DueDate,
             CreatedAtUtc = DateTime.UtcNow
         };
 
@@ -71,10 +94,7 @@ public sealed class EventService : IEventService
         UpdateEventRequest request,
         CancellationToken cancellationToken = default)
     {
-        var entityEvent = await _eventRepository.GetByIdAsync(
-            eventId,
-            _userId
-            );
+        var entityEvent = await _eventRepository.GetForUpdateAsync(eventId, _userId, cancellationToken);
 
         if (entityEvent is null)
             return false;
@@ -82,14 +102,24 @@ public sealed class EventService : IEventService
         if (string.IsNullOrWhiteSpace(request.Title))
             throw new ArgumentException("Event title is required.");
 
+        if (!Enum.IsDefined(request.Status))
+            throw new ArgumentException("Choose a valid event status.");
+
+        if (request.HasAssetId)
+        {
+            await RequireOwnedAssetAsync(request.AssetId, cancellationToken);
+            entityEvent.AssetId = request.AssetId;
+        }
+
         entityEvent.Title = request.Title.Trim();
         entityEvent.Type = request.Type;
         entityEvent.Status = request.Status;
         entityEvent.Description = request.Description;
         entityEvent.EventDate = request.EventDate.UtcDateTime;
+        if (request.HasDueDate)
+            entityEvent.DueDate = request.DueDate;
         entityEvent.UpdatedAtUtc = DateTime.UtcNow;
 
-        await _eventRepository.UpdateAsync(entityEvent);
         await _eventRepository.SaveChangesAsync();
 
         return true;
@@ -153,7 +183,9 @@ public sealed class EventService : IEventService
                         document.FileUrl,
                         document.Tags.Select(tag => tag.Tag).ToArray()
                     )).ToArray()))
-                .ToArray()
+                .ToArray(),
+            entityEvent.AssetId,
+            entityEvent.DueDate
         );
     }
 

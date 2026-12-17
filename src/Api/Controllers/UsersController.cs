@@ -28,6 +28,16 @@ public sealed class UsersController : ControllerBase
         return profile is null ? NotFound() : Ok(profile);
     }
 
+    [HttpPut("~/api/me")]
+    public async Task<IActionResult> UpdateMyProfile([FromBody] UpdateUserProfileRequest request, CancellationToken cancellationToken)
+    {
+        if (!TryGetLocalUserId(out var userId))
+            return BadRequest("User not properly provisioned");
+
+        var updated = await _userService.UpdateProfileAsync(userId, request, cancellationToken);
+        return updated is null ? NotFound() : Ok(updated);
+    }
+
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateUserProfileRequest request, CancellationToken cancellationToken)
     {

@@ -5,6 +5,8 @@ namespace Application.Services.Event;
 
 public interface IEventService
 {
+    Task<IReadOnlyList<AssetEventDto>> GetAssetEventsAsync(Guid assetId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<EventDto>> GetEventsByUserIdAsync(
         CancellationToken cancellationToken = default);
 

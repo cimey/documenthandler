@@ -20,5 +20,7 @@ public sealed class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(x => x.CreatedAtUtc).HasColumnName("created_at_utc").IsRequired();
         builder.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at_utc");
         builder.HasOne(x => x.User).WithMany(u => u.Events).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(x => x.Asset).WithMany()
+            .HasForeignKey(x => x.AssetId).OnDelete(DeleteBehavior.SetNull);
     }
 }
